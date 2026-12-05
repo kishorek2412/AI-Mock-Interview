@@ -10,4 +10,5 @@
     <string name="nav_profile">Profile</string>
     <string name="nav_admin">Admin</string>
     <string name="presence_disclaimer">Approximate visual presence indicators (face visibility &amp; gaze angle) — never used for emotion, honesty, or psychological assessment.</string>
+    <string name="created_by_footer">Created by Kishore &amp; Team</string>
 </resources>

@@ -163,11 +163,24 @@ object PdfReportGenerator {
                 y += 10f
             }
 
+            ensureSpace(26f)
+            y += 6f
+            canvas.drawText("PrepPulse AI • Created by Kishore & Team", margin, y, mutedPaint)
+
             pdf.finishPage(page)
 
             val reportsDir = File(context.cacheDir, "reports").apply { mkdirs() }
-            val safeRole = session.roleId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
-            val file = File(reportsDir, "PrepPulse_${safeRole}_${session.id.take(8)}.pdf")
+            reportsDir.listFiles()?.forEach { oldFile ->
+                if (oldFile.isFile && oldFile.name.endsWith(".pdf")) {
+                    oldFile.delete()
+                }
+            }
+            val safeRole = session.roleId.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "session" }
+            val safeSessionId = session.id.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(12).ifBlank { "report" }
+            val file = File(reportsDir, "PrepPulse_${safeRole}_${safeSessionId}.pdf")
+            check(file.canonicalPath.startsWith(reportsDir.canonicalPath + File.separator)) {
+                "Invalid report output path."
+            }
             FileOutputStream(file).use { out ->
                 pdf.writeTo(out)
             }

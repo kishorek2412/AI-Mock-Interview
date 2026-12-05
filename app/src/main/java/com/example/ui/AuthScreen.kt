@@ -201,6 +201,10 @@ fun AuthScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.height(14.dp))
+                AppAttributionFooter(
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                )
             }
         }
     }

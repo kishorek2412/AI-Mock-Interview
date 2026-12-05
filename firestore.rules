@@ -34,7 +34,14 @@ service cloud.firestore {
     function isValidStringList(listVal, maxItems, maxItemLen) {
       return listVal is list &&
              listVal.size() <= maxItems &&
-             (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+             (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen)) &&
+             (listVal.size() < 2 || (listVal[1] is string && listVal[1].size() <= maxItemLen)) &&
+             (listVal.size() < 3 || (listVal[2] is string && listVal[2].size() <= maxItemLen));
+    }
+
+    function isActiveUser(userId) {
+      return !exists(/databases/$(database)/documents/users/$(userId)) ||
+             get(/databases/$(database)/documents/users/$(userId)).data.accountStatus == 'active';
     }
 
     function isBootstrappedAdmin() {
@@ -199,6 +206,7 @@ service cloud.firestore {
 
         allow create: if isSignedIn() &&
                          isOwner(userId) &&
+                         isActiveUser(userId) &&
                          isValidId(interviewId) &&
                          incoming().userId == request.auth.uid &&
                          incoming().status == 'in_progress' &&
@@ -224,6 +232,7 @@ service cloud.firestore {
 
         allow update: if isSignedIn() &&
                          isOwner(userId) &&
+                         isActiveUser(userId) &&
                          isValidId(interviewId) &&
                          isValidInterview(incoming()) &&
                          existing().status != 'completed' &&
@@ -245,6 +254,7 @@ service cloud.firestore {
 
           allow create: if isSignedIn() &&
                            isOwner(userId) &&
+                           isActiveUser(userId) &&
                            isValidId(interviewId) &&
                            isValidId(answerId) &&
                            isValidAnswer(incoming()) &&
@@ -271,6 +281,7 @@ service cloud.firestore {
 
           allow update: if isSignedIn() &&
                            isOwner(userId) &&
+                           isActiveUser(userId) &&
                            isValidId(interviewId) &&
                            isValidId(answerId) &&
                            isValidAnswer(incoming()) &&

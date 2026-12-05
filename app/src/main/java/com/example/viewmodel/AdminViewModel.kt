@@ -75,6 +75,10 @@ class AdminViewModel(
         _statusMessage.value = null
     }
 
+    fun setError(message: String) {
+        _statusMessage.value = message
+    }
+
     fun refreshUsers() {
         viewModelScope.launch {
             _usersState.value = UiState.Loading

@@ -288,3 +288,39 @@ test("Interview session & answers: parent gate, terminal state locking, and empt
   // Owner can delete from history
   await assertSucceeds(interviewRef.delete());
 });
+
+test("Suspended accounts, invalid bounds, and unauthorized admin mutations are strictly denied", async () => {
+  const ts = new Date(Date.now() - 5000);
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID, { email: "alice@example.com", email_verified: true }).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID, { email: "bob@example.com", email_verified: true }).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { email: "kishore241206@gmail.com", email_verified: true }).firestore();
+
+  // Create active profile for Alice
+  await assertSucceeds(aliceDb.collection("users").doc(ALICE_UID).set(validProfilePayload(ALICE_UID, ts)));
+
+  // Reject out-of-range score in interview and answer
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("interviews").doc("sess_bad").set({
+      ...validInterviewPayload(ALICE_UID, ts),
+      overallScore: 150,
+    })
+  );
+
+  // Admin suspends Alice
+  await assertSucceeds(
+    adminDb.collection("users").doc(ALICE_UID).update({
+      accountStatus: "suspended",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Suspended user cannot create new interview sessions
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("interviews").doc("sess_blocked").set(validInterviewPayload(ALICE_UID, ts))
+  );
+
+  // Non-admin cannot read admins collection or list users
+  await assertFails(bobDb.collection("admins").get());
+  await assertFails(bobDb.collection("users").get());
+});
+

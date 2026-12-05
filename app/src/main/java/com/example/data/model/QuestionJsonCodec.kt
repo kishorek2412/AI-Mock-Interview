@@ -25,13 +25,17 @@ object QuestionJsonCodec {
             obj.getJSONArray("questions")
         }
 
+        val validIdRegex = Regex("^[a-zA-Z0-9_\\-]+$")
         val drafts = mutableListOf<ImportedQuestionDraft>()
-        for (i in 0 until array.length()) {
+        val maxEntries = minOf(array.length(), 10_000)
+        for (i in 0 until maxEntries) {
             val item = array.getJSONObject(i)
             val roleId = item.optString("roleId", "").trim()
             val promptText = item.optString("promptText", "").trim()
             val expectedAnswer = item.optString("expectedAnswer", "").trim()
-            if (roleId.isBlank() || promptText.length < 10 || expectedAnswer.length < 10) {
+            if (roleId.isBlank() || roleId.length > 64 || !validIdRegex.matches(roleId) ||
+                promptText.length < 10 || expectedAnswer.length < 10
+            ) {
                 continue
             }
             val difficulty = DifficultyLevel.fromWire(item.optString("difficulty", "intermediate"))

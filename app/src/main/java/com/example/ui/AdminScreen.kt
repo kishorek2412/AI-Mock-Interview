@@ -89,10 +89,25 @@ fun AdminScreen(
     ) { uri ->
         if (uri != null) {
             try {
-                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
-                viewModel.importQuestionsFromJson(raw, allQuestions)
+                val maxBytes = 5 * 1024 * 1024
+                val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(8192)
+                    val out = java.io.ByteArrayOutputStream()
+                    var total = 0
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        total += read
+                        if (total > maxBytes) {
+                            throw IllegalArgumentException("Import file exceeds 5 MB safety limit.")
+                        }
+                        out.write(buffer, 0, read)
+                    }
+                    out.toByteArray()
+                } ?: ByteArray(0)
+                viewModel.importQuestionsFromJson(bytes.toString(Charsets.UTF_8), allQuestions)
             } catch (e: Exception) {
-                viewModel.clearMessage()
+                viewModel.setError(e.localizedMessage ?: "Failed to read JSON file.")
             }
         }
     }
