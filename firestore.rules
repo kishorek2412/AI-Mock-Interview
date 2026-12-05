@@ -1,0 +1,368 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringList(listVal, maxItems, maxItemLen) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'kishore241206@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 160 &&
+             data.experienceLevel in ['fresher', 'student', 'experienced'] &&
+             data.targetRoleId is string && data.targetRoleId.size() <= 64 &&
+             data.preferredLanguage in ['en-US', 'ta-IN'] &&
+             data.consentSaveTranscripts is bool &&
+             data.enableCameraPresence is bool &&
+             data.accountStatus in ['active', 'suspended'] &&
+             data.totalInterviews is int && data.totalInterviews >= 0 && data.totalInterviews <= 100000 &&
+             data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100 &&
+             data.technicalAverage is number && data.technicalAverage >= 0 && data.technicalAverage <= 100 &&
+             data.communicationAverage is number && data.communicationAverage >= 0 && data.communicationAverage <= 100;
+    }
+
+    function isValidRole(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.category in ['technical', 'non_technical'] &&
+             data.description is string && data.description.size() <= 400 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             data.active is bool &&
+             data.questionCount is int && data.questionCount >= 0 && data.questionCount <= 100000 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidQuestion(data) {
+      return data.roleId is string && data.roleId.size() >= 1 && data.roleId.size() <= 64 &&
+             data.difficulty in ['beginner', 'intermediate', 'advanced'] &&
+             data.questionType in ['technical', 'coding', 'scenario', 'problem_solving', 'hr'] &&
+             data.promptText is string && data.promptText.size() >= 10 && data.promptText.size() <= 1500 &&
+             data.expectedAnswer is string && data.expectedAnswer.size() >= 10 && data.expectedAnswer.size() <= 3000 &&
+             isValidStringList(data.keyConcepts, 15, 100) &&
+             data.language in ['en-US', 'ta-IN'] &&
+             data.contentHash is string && data.contentHash.size() >= 8 && data.contentHash.size() <= 128 &&
+             data.active is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidInterview(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.roleId is string && data.roleId.size() >= 1 && data.roleId.size() <= 64 &&
+             data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 80 &&
+             data.difficulty in ['beginner', 'intermediate', 'advanced'] &&
+             data.category in ['technical', 'non_technical'] &&
+             data.companyFocus is string && data.companyFocus.size() <= 80 &&
+             data.language in ['en-US', 'ta-IN'] &&
+             data.status in ['in_progress', 'completed'] &&
+             data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 20 &&
+             data.currentIndex is int && data.currentIndex >= 0 && data.currentIndex <= 20 &&
+             data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100 &&
+             data.technicalScore is int && data.technicalScore >= 0 && data.technicalScore <= 100 &&
+             data.communicationScore is int && data.communicationScore >= 0 && data.communicationScore <= 100 &&
+             data.relevanceScore is int && data.relevanceScore >= 0 && data.relevanceScore <= 100 &&
+             data.completenessScore is int && data.completenessScore >= 0 && data.completenessScore <= 100 &&
+             data.clarityScore is int && data.clarityScore >= 0 && data.clarityScore <= 100 &&
+             data.avgWpm is int && data.avgWpm >= 0 && data.avgWpm <= 400 &&
+             data.totalFillerWords is int && data.totalFillerWords >= 0 && data.totalFillerWords <= 1000 &&
+             data.longPauseCount is int && data.longPauseCount >= 0 && data.longPauseCount <= 500 &&
+             data.avgEyeContactRatio is number && data.avgEyeContactRatio >= 0 && data.avgEyeContactRatio <= 1 &&
+             data.faceVisibilityRatio is number && data.faceVisibilityRatio >= 0 && data.faceVisibilityRatio <= 1 &&
+             isValidStringList(data.strengths, 10, 240) &&
+             isValidStringList(data.weaknesses, 10, 240) &&
+             isValidStringList(data.recommendations, 10, 240) &&
+             data.transcriptSaved is bool &&
+             (!('completedAt' in data) || data.completedAt == null || isValidTimestamp(data.completedAt));
+    }
+
+    function isValidAnswer(data) {
+      return data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 128 &&
+             data.questionNumber is int && data.questionNumber >= 1 && data.questionNumber <= 20 &&
+             data.questionPrompt is string && data.questionPrompt.size() >= 1 && data.questionPrompt.size() <= 1500 &&
+             data.questionType in ['technical', 'coding', 'scenario', 'problem_solving', 'hr'] &&
+             data.userAnswer is string && data.userAnswer.size() <= 6000 &&
+             data.expectedAnswer is string && data.expectedAnswer.size() <= 3000 &&
+             data.improvedAnswer is string && data.improvedAnswer.size() <= 3500 &&
+             data.skipped is bool &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.relevanceScore is int && data.relevanceScore >= 0 && data.relevanceScore <= 100 &&
+             data.technicalScore is int && data.technicalScore >= 0 && data.technicalScore <= 100 &&
+             data.keywordCoverageScore is int && data.keywordCoverageScore >= 0 && data.keywordCoverageScore <= 100 &&
+             data.completenessScore is int && data.completenessScore >= 0 && data.completenessScore <= 100 &&
+             data.communicationScore is int && data.communicationScore >= 0 && data.communicationScore <= 100 &&
+             data.clarityScore is int && data.clarityScore >= 0 && data.clarityScore <= 100 &&
+             data.structureScore is int && data.structureScore >= 0 && data.structureScore <= 100 &&
+             data.speechConfidenceScore is int && data.speechConfidenceScore >= 0 && data.speechConfidenceScore <= 100 &&
+             isValidStringList(data.strengths, 10, 240) &&
+             isValidStringList(data.weaknesses, 10, 240) &&
+             isValidStringList(data.missingConcepts, 15, 160) &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 3600 &&
+             data.wpm is int && data.wpm >= 0 && data.wpm <= 400 &&
+             data.fillerCount is int && data.fillerCount >= 0 && data.fillerCount <= 500 &&
+             data.pauseCount is int && data.pauseCount >= 0 && data.pauseCount <= 200 &&
+             data.eyeContactRatio is number && data.eyeContactRatio >= 0 && data.eyeContactRatio <= 1 &&
+             data.evaluationSource in ['ai_gemini', 'fallback_rubric', 'skipped'];
+    }
+
+    // --- COLLECTION RULES ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().accountStatus == 'active' &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'email', 'experienceLevel', 'targetRoleId',
+                         'preferredLanguage', 'consentSaveTranscripts', 'enableCameraPresence',
+                         'accountStatus', 'totalInterviews', 'averageScore', 'technicalAverage',
+                         'communicationAverage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'experienceLevel', 'targetRoleId',
+                         'preferredLanguage', 'consentSaveTranscripts', 'enableCameraPresence',
+                         'accountStatus', 'totalInterviews', 'averageScore', 'technicalAverage',
+                         'communicationAverage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) && (
+                         (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'experienceLevel', 'targetRoleId', 'preferredLanguage',
+                           'consentSaveTranscripts', 'enableCameraPresence', 'totalInterviews',
+                           'averageScore', 'technicalAverage', 'communicationAverage', 'updatedAt'
+                         ])) ||
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'accountStatus', 'updatedAt'
+                         ]))
+                       );
+
+      allow delete: if isSignedIn() && isOwner(userId) && isValidId(userId);
+
+      // User-scoped interviews subcollection
+      match /interviews/{interviewId} {
+        allow list: if isSignedIn() && isOwner(userId);
+        allow get, delete: if isSignedIn() && isOwner(userId) && isValidId(interviewId);
+
+        allow create: if isSignedIn() &&
+                         isOwner(userId) &&
+                         isValidId(interviewId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().status == 'in_progress' &&
+                         incoming().keys().hasAll([
+                           'userId', 'roleId', 'roleTitle', 'difficulty', 'category', 'companyFocus',
+                           'language', 'status', 'questionCount', 'currentIndex', 'overallScore',
+                           'technicalScore', 'communicationScore', 'relevanceScore', 'completenessScore',
+                           'clarityScore', 'avgWpm', 'totalFillerWords', 'longPauseCount',
+                           'avgEyeContactRatio', 'faceVisibilityRatio', 'strengths', 'weaknesses',
+                           'recommendations', 'transcriptSaved', 'startedAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'roleId', 'roleTitle', 'difficulty', 'category', 'companyFocus',
+                           'language', 'status', 'questionCount', 'currentIndex', 'overallScore',
+                           'technicalScore', 'communicationScore', 'relevanceScore', 'completenessScore',
+                           'clarityScore', 'avgWpm', 'totalFillerWords', 'longPauseCount',
+                           'avgEyeContactRatio', 'faceVisibilityRatio', 'strengths', 'weaknesses',
+                           'recommendations', 'transcriptSaved', 'startedAt', 'completedAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().startedAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidInterview(incoming());
+
+        allow update: if isSignedIn() &&
+                         isOwner(userId) &&
+                         isValidId(interviewId) &&
+                         isValidInterview(incoming()) &&
+                         existing().status != 'completed' &&
+                         incoming().userId == existing().userId &&
+                         incoming().startedAt == existing().startedAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'currentIndex', 'overallScore', 'technicalScore',
+                           'communicationScore', 'relevanceScore', 'completenessScore',
+                           'clarityScore', 'avgWpm', 'totalFillerWords', 'longPauseCount',
+                           'avgEyeContactRatio', 'faceVisibilityRatio', 'strengths', 'weaknesses',
+                           'recommendations', 'transcriptSaved', 'completedAt', 'updatedAt'
+                         ]);
+
+        // Per-question answers subcollection
+        match /answers/{answerId} {
+          allow list: if isSignedIn() && isOwner(userId);
+          allow get, delete: if isSignedIn() && isOwner(userId) && isValidId(interviewId) && isValidId(answerId);
+
+          allow create: if isSignedIn() &&
+                           isOwner(userId) &&
+                           isValidId(interviewId) &&
+                           isValidId(answerId) &&
+                           isValidAnswer(incoming()) &&
+                           incoming().keys().hasAll([
+                             'questionId', 'questionNumber', 'questionPrompt', 'questionType',
+                             'userAnswer', 'expectedAnswer', 'improvedAnswer', 'skipped',
+                             'score', 'relevanceScore', 'technicalScore', 'keywordCoverageScore',
+                             'completenessScore', 'communicationScore', 'clarityScore',
+                             'structureScore', 'speechConfidenceScore', 'strengths', 'weaknesses',
+                             'missingConcepts', 'durationSeconds', 'wpm', 'fillerCount',
+                             'pauseCount', 'eyeContactRatio', 'evaluationSource', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'questionId', 'questionNumber', 'questionPrompt', 'questionType',
+                             'userAnswer', 'expectedAnswer', 'improvedAnswer', 'skipped',
+                             'score', 'relevanceScore', 'technicalScore', 'keywordCoverageScore',
+                             'completenessScore', 'communicationScore', 'clarityScore',
+                             'structureScore', 'speechConfidenceScore', 'strengths', 'weaknesses',
+                             'missingConcepts', 'durationSeconds', 'wpm', 'fillerCount',
+                             'pauseCount', 'eyeContactRatio', 'evaluationSource', 'updatedAt'
+                           ]) &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/interviews/$(interviewId));
+
+          allow update: if isSignedIn() &&
+                           isOwner(userId) &&
+                           isValidId(interviewId) &&
+                           isValidId(answerId) &&
+                           isValidAnswer(incoming()) &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'userAnswer', 'expectedAnswer', 'improvedAnswer', 'skipped',
+                             'score', 'relevanceScore', 'technicalScore', 'keywordCoverageScore',
+                             'completenessScore', 'communicationScore', 'clarityScore',
+                             'structureScore', 'speechConfidenceScore', 'strengths', 'weaknesses',
+                             'missingConcepts', 'durationSeconds', 'wpm', 'fillerCount',
+                             'pauseCount', 'eyeContactRatio', 'evaluationSource', 'updatedAt'
+                           ]) &&
+                           get(/databases/$(database)/documents/users/$(userId)/interviews/$(interviewId)).data.status != 'completed';
+        }
+      }
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'email', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'createdAt']) &&
+                       incoming().userId == userId &&
+                       incoming().email is string && incoming().email.size() <= 160 &&
+                       isValidTimestamp(incoming().createdAt);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /roles/{roleId} {
+      allow get: if isSignedIn() && isValidId(roleId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(roleId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'title', 'category', 'description', 'iconKey', 'active',
+                         'questionCount', 'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'category', 'description', 'iconKey', 'active',
+                         'questionCount', 'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidRole(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(roleId) &&
+                       isValidRole(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'category', 'description', 'iconKey', 'active',
+                         'questionCount', 'updatedAt'
+                       ]);
+      allow delete: if isAdmin() && isValidId(roleId);
+    }
+
+    match /questions/{questionId} {
+      allow get: if isSignedIn() && isValidId(questionId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(questionId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'roleId', 'difficulty', 'questionType', 'promptText',
+                         'expectedAnswer', 'keyConcepts', 'language', 'contentHash',
+                         'active', 'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'roleId', 'difficulty', 'questionType', 'promptText',
+                         'expectedAnswer', 'keyConcepts', 'language', 'contentHash',
+                         'active', 'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidQuestion(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(questionId) &&
+                       isValidQuestion(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'roleId', 'difficulty', 'questionType', 'promptText',
+                         'expectedAnswer', 'keyConcepts', 'language', 'contentHash',
+                         'active', 'updatedAt'
+                       ]);
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+  }
+}

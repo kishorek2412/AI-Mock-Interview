@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated candidate profile, experience preferences, privacy consent, and summary metrics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Candidate display name." },
+        "email": { "type": "string", "description": "Candidate email address." },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["fresher", "student", "experienced"],
+          "description": "Candidate career stage."
+        },
+        "targetRoleId": { "type": "string", "description": "Preferred interview role ID." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en-US", "ta-IN"],
+          "description": "Preferred speech/interview language code."
+        },
+        "consentSaveTranscripts": { "type": "boolean", "description": "Whether user consents to saving spoken/typed transcripts." },
+        "enableCameraPresence": { "type": "boolean", "description": "Whether user enables on-device camera presence indicators." },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["active", "suspended"],
+          "description": "Account status managed by admins."
+        },
+        "totalInterviews": { "type": "integer", "description": "Completed mock interviews count." },
+        "averageScore": { "type": "number", "description": "Average overall interview score (0-100)." },
+        "technicalAverage": { "type": "number", "description": "Average technical score (0-100)." },
+        "communicationAverage": { "type": "number", "description": "Average communication score (0-100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "displayName", "email", "experienceLevel", "targetRoleId",
+        "preferredLanguage", "consentSaveTranscripts", "enableCameraPresence",
+        "accountStatus", "totalInterviews", "averageScore", "technicalAverage",
+        "communicationAverage", "createdAt", "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin RBAC marker document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "InterviewRole": {
+      "title": "InterviewRole",
+      "description": "Technical or non-technical interview role catalog item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["technical", "non_technical"] },
+        "description": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "active": { "type": "boolean" },
+        "questionCount": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "iconKey", "active", "questionCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BankQuestion": {
+      "title": "BankQuestion",
+      "description": "Scalable question bank entry indexed by role, difficulty, category, and content hash.",
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "questionType": { "type": "string", "enum": ["technical", "coding", "scenario", "problem_solving", "hr"] },
+        "promptText": { "type": "string" },
+        "expectedAnswer": { "type": "string" },
+        "keyConcepts": { "type": "array" },
+        "language": { "type": "string", "enum": ["en-US", "ta-IN"] },
+        "contentHash": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleId", "difficulty", "questionType", "promptText", "expectedAnswer", "keyConcepts", "language", "contentHash", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "A candidate mock interview session and overall performance report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roleId": { "type": "string" },
+        "roleTitle": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "category": { "type": "string", "enum": ["technical", "non_technical"] },
+        "companyFocus": { "type": "string" },
+        "language": { "type": "string", "enum": ["en-US", "ta-IN"] },
+        "status": { "type": "string", "enum": ["in_progress", "completed"] },
+        "questionCount": { "type": "integer" },
+        "currentIndex": { "type": "integer" },
+        "overallScore": { "type": "integer" },
+        "technicalScore": { "type": "integer" },
+        "communicationScore": { "type": "integer" },
+        "relevanceScore": { "type": "integer" },
+        "completenessScore": { "type": "integer" },
+        "clarityScore": { "type": "integer" },
+        "avgWpm": { "type": "integer" },
+        "totalFillerWords": { "type": "integer" },
+        "longPauseCount": { "type": "integer" },
+        "avgEyeContactRatio": { "type": "number" },
+        "faceVisibilityRatio": { "type": "number" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "transcriptSaved": { "type": "boolean" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "roleId", "roleTitle", "difficulty", "category", "companyFocus",
+        "language", "status", "questionCount", "currentIndex", "overallScore",
+        "technicalScore", "communicationScore", "relevanceScore", "completenessScore",
+        "clarityScore", "avgWpm", "totalFillerWords", "longPauseCount",
+        "avgEyeContactRatio", "faceVisibilityRatio", "strengths", "weaknesses",
+        "recommendations", "transcriptSaved", "startedAt", "updatedAt"
+      ]
+    },
+    "QuestionAnswerRecord": {
+      "title": "QuestionAnswerRecord",
+      "description": "Per-question response, speech/vision metrics, and 8-parameter AI evaluation.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string" },
+        "questionNumber": { "type": "integer" },
+        "questionPrompt": { "type": "string" },
+        "questionType": { "type": "string", "enum": ["technical", "coding", "scenario", "problem_solving", "hr"] },
+        "userAnswer": { "type": "string" },
+        "expectedAnswer": { "type": "string" },
+        "improvedAnswer": { "type": "string" },
+        "skipped": { "type": "boolean" },
+        "score": { "type": "integer" },
+        "relevanceScore": { "type": "integer" },
+        "technicalScore": { "type": "integer" },
+        "keywordCoverageScore": { "type": "integer" },
+        "completenessScore": { "type": "integer" },
+        "communicationScore": { "type": "integer" },
+        "clarityScore": { "type": "integer" },
+        "structureScore": { "type": "integer" },
+        "speechConfidenceScore": { "type": "integer" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "missingConcepts": { "type": "array" },
+        "durationSeconds": { "type": "integer" },
+        "wpm": { "type": "integer" },
+        "fillerCount": { "type": "integer" },
+        "pauseCount": { "type": "integer" },
+        "eyeContactRatio": { "type": "number" },
+        "evaluationSource": { "type": "string", "enum": ["ai_gemini", "fallback_rubric", "skipped"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "questionId", "questionNumber", "questionPrompt", "questionType", "userAnswer",
+        "expectedAnswer", "improvedAnswer", "skipped", "score", "relevanceScore",
+        "technicalScore", "keywordCoverageScore", "completenessScore",
+        "communicationScore", "clarityScore", "structureScore",
+        "speechConfidenceScore", "strengths", "weaknesses", "missingConcepts",
+        "durationSeconds", "wpm", "fillerCount", "pauseCount", "eyeContactRatio",
+        "evaluationSource", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Candidate profile documents isolated to owner and verified admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin registry."
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/InterviewRole" },
+      "description": "Shared interview role catalog."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/BankQuestion" },
+      "description": "Scalable question bank items."
+    },
+    "/users/{userId}/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "User-scoped mock interview sessions and overall reports."
+    },
+    "/users/{userId}/interviews/{interviewId}/answers/{answerId}": {
+      "schema": { "$ref": "#/entities/QuestionAnswerRecord" },
+      "description": "Per-question evaluation details within an interview session."
+    }
+  }
+}

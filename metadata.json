@@ -1,0 +1,6 @@
+{
+  "name": "PrepPulse AI",
+  "description": "AI Interview Coach — Smart Mock Interview & Performance Analysis Platform for technical and HR preparation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
