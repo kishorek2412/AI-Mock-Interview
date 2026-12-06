@@ -21,10 +21,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDK_BIN=$(command -v sdkmanager || find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDK_BIN" ]; then
+            set +o pipefail
+            yes | "$SDK_BIN" --licenses || true
+          fi
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -47,10 +53,10 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ "$BUILD_VARIANT" = "release" ]; then
-            ./gradlew :app:assembleRelease
+            ./gradlew :app:assembleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk PrepPulseAI.apk
           else
-            ./gradlew :app:assembleDebug
+            ./gradlew :app:assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk PrepPulseAI.apk
           fi
 
