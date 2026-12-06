@@ -70,6 +70,10 @@ jobs:
             fi
             echo "BUILD_VARIANT=debug" >> "$GITHUB_ENV"
           fi
+          if [ -f debug.keystore ]; then
+            echo "=== Signing Certificate Fingerprints (add to Firebase Console if Google Sign-In fails) ==="
+            keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android 2>/dev/null | grep -E "SHA1:|SHA256:" || true
+          fi
 
       - name: Build Android APK
         env:
@@ -95,6 +99,8 @@ jobs:
         with:
           tag_name: v1.0.0
           name: PrepPulse AI v1.0.0
+          overwrite_files: true
+          make_latest: true
           body: |
             Free Android APK build of **PrepPulse AI – Smart Mock Interview Coach** (Created by Kishore & Team).
             Download `PrepPulseAI.apk` and open it on your Android device to install.
