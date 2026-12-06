@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://kishorek2412.github.io/AI-Mock-Interview/sitemap.xml
