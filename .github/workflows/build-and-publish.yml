@@ -97,9 +97,8 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: PrepPulse AI v1.0.0
-          overwrite_files: true
+          tag_name: v1.0.${{ github.run_number }}.${{ github.run_attempt }}
+          name: PrepPulse AI v1.0.${{ github.run_number }}
           make_latest: true
           body: |
             Free Android APK build of **PrepPulse AI – Smart Mock Interview Coach** (Created by Kishore & Team).
