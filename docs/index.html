@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepPulse AI – Smart Mock Interview &amp; Performance Coach | Kishore &amp; Team</title>
+  <meta name="description" content="Practice technical and HR mock interviews with Gemini AI feedback, live speech pacing (WPM &amp; filler detection), optional camera gaze framing, and PDF performance reports. Created by Kishore &amp; Team." />
+  <meta name="keywords" content="PrepPulse AI, AI Interview Coach, Mock Interview Android App, Technical Interview Prep, HR Interview Practice, Kishore and Team" />
+  <meta name="author" content="Kishore &amp; Team" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="PrepPulse AI – Smart Mock Interview Coach" />
+  <meta property="og:description" content="Free Android mock interview studio with 19+ technical &amp; leadership roles, speech analysis, and 8-dimension AI coaching. Created by Kishore &amp; Team." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #121826;
+      --surface-2: #192133;
+      --border: #263147;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px 20px 32px;
+      flex: 1;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: var(--emerald); color: #052e20; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #a5b4fc;
+    }
+    .card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .install-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .install-box h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    .install-box ol { padding-left: 20px; color: var(--muted); font-size: 0.95rem; }
+    .install-box li + li { margin-top: 6px; }
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.85);
+      text-align: center;
+      padding: 16px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer strong { color: var(--emerald); }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="pill">Free Android Mock Interview Studio</span>
+    <h1>PrepPulse AI</h1>
+    <p class="lead">
+      Practice realistic technical and HR interviews across 19+ job roles with voice-to-text pacing analytics,
+      optional on-device camera presence cues, 8-dimension Gemini AI evaluation, and downloadable PDF reports.
+    </p>
+
+    <div class="cta-row">
+      <a id="apk-download-btn" class="btn btn-primary" href="../releases/latest">Download Android APK (Free)</a>
+      <a id="github-repo-btn" class="btn btn-secondary" href="../">View Source on GitHub</a>
+    </div>
+
+    <section class="grid" aria-label="Features">
+      <article class="card">
+        <h2>19+ Technical &amp; HR Roles</h2>
+        <p>Python, Java, Full Stack, React, AI/ML, Data Engineering, Cloud, DevOps, SQL, Business Analyst, and Leadership tracks at Beginner, Intermediate, and Advanced levels.</p>
+      </article>
+      <article class="card">
+        <h2>8-Dimension AI Coaching</h2>
+        <p>Evaluates technical correctness, relevance, concept coverage, clarity, structure, and provides a suggested upgraded answer for every question.</p>
+      </article>
+      <article class="card">
+        <h2>Speech &amp; Presence Studio</h2>
+        <p>Real-time WPM, filler-word and pause tracking (English &amp; Tamil), read-aloud questions, and privacy-first in-memory camera gaze framing.</p>
+      </article>
+      <article class="card">
+        <h2>Analytics &amp; PDF Reports</h2>
+        <p>Track score trends across sessions, review weak areas, and export clean multi-page PDF performance reports to share or print.</p>
+      </article>
+    </section>
+
+    <section class="install-box">
+      <h2>How to Install on Android (Free)</h2>
+      <ol>
+        <li>Tap <strong>Download Android APK (Free)</strong> above to get <code>PrepPulseAI.apk</code>.</li>
+        <li>Open the downloaded file on your Android phone (Android 7.0+).</li>
+        <li>If prompted, tap <strong>Allow from this source</strong> and complete installation.</li>
+        <li>Sign in with Google to start practicing mock interviews immediately.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    PrepPulse AI &bull; <strong>Created by Kishore &amp; Team</strong>
+  </footer>
+
+  <script>
+    (function () {
+      var host = window.location.hostname || "";
+      var parts = window.location.pathname.split("/").filter(Boolean);
+      if (host.endsWith(".github.io") && parts.length >= 1) {
+        var owner = host.replace(".github.io", "");
+        var repo = parts[0];
+        var repoUrl = "https://github.com/" + owner + "/" + repo;
+        document.getElementById("apk-download-btn").href = repoUrl + "/releases/latest/download/PrepPulseAI.apk";
+        document.getElementById("github-repo-btn").href = repoUrl;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Interview Coach</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div><span class="brand-mark">AI</span><div><h1>AI Interview Coach</h1><p>Mock Interview Analyser</p></div></div>
+  <span class="status-pill"><i></i> Practice mode</span>
+</header>
+<main class="container">
+  <section class="hero">
+    <div><p class="eyebrow">YOUR PERSONAL INTERVIEW PRACTICE SPACE</p><h2>Practice. Improve. Get interview-ready.</h2>
+    <p>Role-based questions, voice practice and instant feedback — all in one place.</p></div>
+    <div class="hero-stat"><strong id="questionBankCount">6000</strong><span>question slots planned</span></div>
+  </section>
+
+  <section class="panel setup-panel">
+    <div class="section-heading"><div><p class="eyebrow">STEP 01</p><h3>Configure your interview</h3></div><span class="muted">Choose your practice path</span></div>
+    <div class="form-grid">
+      <label>Job role<select id="role"><option value="">Loading roles...</option></select></label>
+      <label>Difficulty<select id="difficulty"><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
+      <label>Session<select id="session"><option value="">Select role first</option></select></label>
+    </div>
+    <button id="startBtn" class="primary-btn">Start interview <span>→</span></button>
+    <p id="setupStatus" class="small-status" aria-live="polite"></p>
+  </section>
+
+  <section id="interviewPanel" class="interview-layout hidden">
+    <div class="panel interview-main">
+      <div class="section-heading"><div><p class="eyebrow">STEP 02</p><h3>Interview room</h3></div><span id="questionCount" class="counter">Question 1 / 10</span></div>
+      <div class="interviewer-row">
+        <div class="avatar" id="avatarFallback">AI</div>
+        <div><strong>AI Interviewer</strong><p>Read the question, think clearly, and answer naturally.</p></div>
+        <button id="speakBtn" class="secondary-btn">🔊 Read question</button>
+      </div>
+      <div class="question-card"><p class="eyebrow">YOUR QUESTION</p><h2 id="question">Choose a session to begin.</h2></div>
+      <div class="timer-row"><span>Time remaining</span><strong id="timer">02:00</strong></div>
+      <label class="field-label" for="language">Speech language</label>
+      <select id="language" class="language-select"><option value="en-IN">English (India)</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option></select>
+      <div class="voice-controls"><button id="startAnswerBtn" class="primary-btn">🎙 Start speaking</button><button id="stopAnswerBtn" class="secondary-btn" disabled>Stop</button><span id="recordingStatus" class="small-status">Mic not started</span></div>
+      <label class="field-label" for="answerText">Your answer</label>
+      <textarea id="answerText" rows="7" placeholder="Type your answer here or use the microphone..."></textarea>
+      <div class="consent-row"><input type="checkbox" id="saveConsent"><label for="saveConsent">I agree to save this text answer and score in my local interview history. Raw audio/video are not saved.</label></div>
+      <div class="action-row"><button id="analyzeBtn" class="primary-btn">Analyse my answer</button><button id="nextBtn" class="secondary-btn">Next question →</button></div>
+      <p id="analysisStatus" class="small-status" aria-live="polite"></p>
+    </div>
+
+    <aside class="side-column">
+      <div class="panel score-panel"><p class="eyebrow">LIVE PRACTICE</p><h3>Answer feedback</h3>
+        <div class="score-circle"><strong id="overallScore">—</strong><span>Overall</span></div>
+        <div class="metric"><div><span>Relevance</span><strong id="relevanceScore">—</strong></div><div class="bar"><i id="relevanceBar"></i></div></div>
+        <div class="metric"><div><span>Keywords</span><strong id="keywordScore">—</strong></div><div class="bar"><i id="keywordBar"></i></div></div>
+        <div class="metric"><div><span>Completeness</span><strong id="completenessScore">—</strong></div><div class="bar"><i id="completenessBar"></i></div></div>
+        <div id="feedbackList" class="feedback-list"><p class="muted">Your feedback will appear here after analysis.</p></div>
+        <p class="disclaimer">Practice estimate only — not a real hiring decision or human assessment.</p>
+      </div>
+      <div class="panel privacy-panel"><h3>Privacy</h3><p>Microphone audio is processed by your browser's speech service and is not uploaded or stored by this app. Your answer text is saved locally only when you tick the consent box.</p></div>
+      <div class="panel camera-panel"><h3>Camera check</h3><p>Optional camera preview. This demo checks camera availability only; it does not infer emotions or claim accurate eye-contact measurement.</p><video id="cameraPreview" autoplay muted playsinline></video><div class="action-row"><button id="cameraBtn" class="secondary-btn">Enable camera</button><span id="cameraStatus" class="small-status">Camera off</span></div></div>
+    </aside>
+  </section>
+
+  <section class="panel dashboard-panel">
+    <div class="section-heading"><div><p class="eyebrow">STEP 03</p><h3>Your progress</h3></div><button id="refreshDashboard" class="secondary-btn">Refresh</button></div>
+    <div class="dashboard-grid"><div class="dash-stat"><strong id="savedAnswers">0</strong><span>Saved answers</span></div><div class="dash-stat"><strong id="averageScore">0</strong><span>Average score</span></div><div class="dash-stat"><strong id="bestScore">0</strong><span>Best score</span></div></div>
+    <div id="historyList" class="history-list"><p class="muted">No saved answers yet. Tick the consent option before analysing to build your history.</p></div>
+  </section>
+</main>
+<footer>AI Interview Coach · Built for learning and interview practice</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
